@@ -1,0 +1,57 @@
+# Web on 8080 avoids needing root (port 80 requires root/capabilities).
+WEB_PORT=8080
+API_PORT=3338
+PGPORT=5432
+
+# Postgres data dir (created by initdb on first `run.sh up`).
+PGDATA=./data
+# Where the postgres binaries live inside the tarball ( preserved usr/ tree ).
+# Leave empty for auto-detect (vendored pgsql/ first, system PATH fallback).
+PG_BIN_DIR=
+# Force a specific vendored Postgres tree (el8 | el9 | ubuntu24). Leave unset
+# to auto-pick the best fit for this host's glibc. `run.sh up --pgsql-variant`
+# overrides this for one run.
+# PG_VARIANT=el8
+# initdb locale/encoding on first run. Defaults work on minimal RHEL/AL hosts
+# that lack en_US.UTF-8 (C collation, UTF-8 storage). Set PG_INITDB_LOCALE to
+# en_US.UTF-8 (after `dnf install glibc-langpack-en`) for linguistic sorting.
+# PG_INITDB_LOCALE=C
+# PG_INITDB_ENCODING=UTF8
+# Where the frontend static files live inside the tarball.
+WEB_DIST_DIR=./web-dist
+# Where the API static files live inside the tarball.
+PUBLIC_DIR=./public
+
+# Embedded mode (default): run.sh builds this URL from PGPORT + credentials.
+# External mode (`run.sh up --no-postgres`): set this to the client DB.
+# API_DB_URL=postgres://postgres:postgres@localhost:5432/mitre
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=mitre
+
+# The web binary proxies /v1/* here. Leave unset to derive from API_PORT
+# (recommended). Set explicitly only if the API runs on another host.
+# API_PROXY_TARGET=http://localhost:3338
+
+# Plain HTTP by default. Generate a self-signed pair with:
+#   ./run.sh gen-cert
+# It writes certs/web.crt + certs/web.key, which `up`/`status` pick up
+# automatically. For a custom location, set both paths here:
+# WEB_TLS_CERT=./certs/web.crt
+# WEB_TLS_KEY=./certs/web.key
+
+NODE_ENV=production
+LOG_LEVEL=info
+VERSION=1.0.0
+API_DB_POOL_SIZE=10
+API_DB_MAX_CONNECTIONS=10
+API_DB_ACQUIRE_TIMEOUT_SECONDS=60
+API_DB_IS_PREFETCH=true
+API_DB_CONNECTION_LAZY=true
+
+# External to this deliverable (client network). Either trust the Splunk
+# CA (recommended) or keep the dev fallback.
+# SPLUNK_CA_CERT=/path/to/splunk-ca.pem
+# NODE_EXTRA_CA_CERTS=/path/to/splunk-ca.pem
+NODE_TLS_REJECT_UNAUTHORIZED=0
+SPLUNK_FETCH_TIMEOUT_MS=5000
